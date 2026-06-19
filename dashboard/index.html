@@ -1,0 +1,1793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Banking Customer 360 Dashboard</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg-base: #090d16;
+            --bg-surface: rgba(17, 24, 39, 0.65);
+            --bg-surface-hover: rgba(31, 41, 55, 0.8);
+            --border-glow: rgba(59, 130, 246, 0.15);
+            --border-standard: rgba(255, 255, 255, 0.08);
+            
+            --c-primary: #3b82f6; /* Electric Blue */
+            --c-secondary: #0d9488; /* Teal */
+            --c-accent: #f59e0b; /* Amber */
+            --c-danger: #ef4444; /* Coral Red */
+            --c-purple: #8b5cf6; /* Soft Purple */
+            --c-text-main: #f3f4f6;
+            --c-text-muted: #9ca3af;
+            
+            --glass-blur: blur(16px);
+            --shadow-premium: 0 20px 40px -15px rgba(0, 0, 0, 0.5);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #090b11 0%, #111424 50%, #06080c 100%);
+            color: var(--c-text-main);
+            min-height: 100vh;
+            display: flex;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 280px;
+            background: rgba(9, 11, 20, 0.8);
+            border-right: 1px solid var(--border-standard);
+            backdrop-filter: var(--glass-blur);
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 1.5rem;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            padding-left: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-secondary) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+
+        .logo-text {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, var(--c-text-muted));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-item {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--c-text-muted);
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: var(--transition-smooth);
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(59, 130, 246, 0.08);
+            color: white;
+            border-color: rgba(59, 130, 246, 0.15);
+        }
+
+        .nav-item svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Filter Section in Sidebar */
+        .filters-section {
+            margin-top: auto;
+            border-top: 1px solid var(--border-standard);
+            padding-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .filters-title {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--c-primary);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .filter-label {
+            font-size: 0.75rem;
+            color: var(--c-text-muted);
+            font-weight: 500;
+        }
+
+        .filter-select {
+            background: #0f1322;
+            border: 1px solid var(--border-standard);
+            color: var(--c-text-main);
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-select:focus {
+            border-color: var(--c-primary);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.25);
+        }
+
+        /* Reset Button */
+        .btn-reset {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1) 0%, rgba(239, 68, 68, 0.2) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #fca5a5;
+            padding: 0.5rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 0.5rem;
+            transition: var(--transition-smooth);
+            text-align: center;
+        }
+
+        .btn-reset:hover {
+            background: rgba(239, 68, 68, 0.3);
+            color: white;
+        }
+
+        /* Main Content Container */
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-height: 100vh;
+        }
+
+        /* Top Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-standard);
+            padding-bottom: 1.25rem;
+        }
+
+        .header-title h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title p {
+            color: var(--c-text-muted);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 280px;
+        }
+
+        .search-input {
+            width: 100%;
+            background: rgba(17, 24, 39, 0.6);
+            border: 1px solid var(--border-standard);
+            color: white;
+            padding: 0.6rem 1rem 0.6rem 2.25rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .search-input:focus {
+            border-color: var(--c-primary);
+            background: rgba(17, 24, 39, 0.8);
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 16px;
+            height: 16px;
+            stroke: var(--c-text-muted);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* KPI Cards Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.25rem;
+        }
+
+        .kpi-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-standard);
+            backdrop-filter: var(--glass-blur);
+            padding: 1.25rem;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, transparent);
+            transition: var(--transition-smooth);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(59, 130, 246, 0.25);
+            background: var(--bg-surface-hover);
+        }
+
+        .kpi-card.blue::before { background: linear-gradient(90deg, var(--c-primary), #60a5fa); }
+        .kpi-card.teal::before { background: linear-gradient(90deg, var(--c-secondary), #2dd4bf); }
+        .kpi-card.purple::before { background: linear-gradient(90deg, var(--c-purple), #a78bfa); }
+        .kpi-card.amber::before { background: linear-gradient(90deg, var(--c-accent), #fbbf24); }
+
+        .kpi-info h3 {
+            font-size: 0.75rem;
+            color: var(--c-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.75px;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .kpi-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .kpi-subtext {
+            font-size: 0.7rem;
+            color: var(--c-text-muted);
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .kpi-subtext.pos { color: #10b981; }
+        .kpi-subtext.neg { color: var(--c-danger); }
+
+        .kpi-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .kpi-card.blue .kpi-icon-box { background: rgba(59, 130, 246, 0.12); color: var(--c-primary); }
+        .kpi-card.teal .kpi-icon-box { background: rgba(13, 148, 136, 0.12); color: var(--c-secondary); }
+        .kpi-card.purple .kpi-icon-box { background: rgba(139, 92, 246, 0.12); color: var(--c-purple); }
+        .kpi-card.amber .kpi-icon-box { background: rgba(245, 158, 17, 0.12); color: var(--c-accent); }
+
+        .kpi-icon-box svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        /* Charts Layout */
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .chart-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-standard);
+            backdrop-filter: var(--glass-blur);
+            padding: 1.5rem;
+            border-radius: 14px;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.25px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-title svg {
+            width: 18px;
+            height: 18px;
+            stroke: var(--c-primary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .chart-desc {
+            font-size: 0.75rem;
+            color: var(--c-text-muted);
+        }
+
+        .chart-body {
+            flex: 1;
+            min-height: 260px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+
+        /* Alert Panel & Summary */
+        .insights-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .alerts-card {
+            background: rgba(239, 68, 68, 0.03);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            padding: 1.5rem;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .alerts-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--c-danger);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .alerts-header svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .alerts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .alert-item {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.15);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .alert-item:hover {
+            background: rgba(239, 68, 68, 0.15);
+            transform: translateX(3px);
+        }
+
+        .alert-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .alert-cust-name {
+            color: #fca5a5;
+        }
+
+        .alert-badge {
+            background: var(--c-danger);
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .alert-desc {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+
+        .opportunities-card {
+            background: rgba(16, 185, 129, 0.03);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            padding: 1.5rem;
+            border-radius: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: var(--shadow-premium);
+        }
+
+        .opp-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #10b981;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        .opp-header svg {
+            width: 20px;
+            height: 20px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .opp-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 0.25rem;
+        }
+
+        .opp-item {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            border-radius: 8px;
+            padding: 0.75rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .opp-item:hover {
+            background: rgba(16, 185, 129, 0.15);
+            transform: translateX(3px);
+        }
+
+        .opp-top {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .opp-cust-name {
+            color: #a7f3d0;
+        }
+
+        .opp-badge {
+            background: #10b981;
+            color: white;
+            font-size: 0.65rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .opp-desc {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+
+        /* Customer Explorer Table */
+        .explorer-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-standard);
+            backdrop-filter: var(--glass-blur);
+            border-radius: 14px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            max-height: 400px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background: rgba(15, 23, 42, 0.9);
+            color: var(--c-text-muted);
+            font-weight: 600;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-standard);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: white;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+            cursor: pointer;
+        }
+
+        .badge-segment {
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            display: inline-block;
+        }
+
+        .seg-champions { background: rgba(59, 130, 246, 0.15); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.3); }
+        .seg-at-risk { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+        .seg-cross-sell { background: rgba(16, 185, 129, 0.15); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.3); }
+        .seg-standard { background: rgba(139, 92, 246, 0.15); color: #c084fc; border: 1px solid rgba(139, 92, 246, 0.3); }
+        .seg-dormant { background: rgba(156, 163, 175, 0.15); color: #cbd5e1; border: 1px solid rgba(156, 163, 175, 0.3); }
+
+        .score-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .score-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .score-good { background: #10b981; box-shadow: 0 0 6px #10b981; }
+        .score-avg { background: var(--c-accent); box-shadow: 0 0 6px var(--c-accent); }
+        .score-bad { background: var(--c-danger); box-shadow: 0 0 6px var(--c-danger); }
+
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--c-text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .btn-page {
+            background: #0f1322;
+            border: 1px solid var(--border-standard);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-page:hover:not(:disabled) {
+            border-color: var(--c-primary);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .btn-page:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        /* Modal / Detail Customer 360 Pop-up */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(8px);
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #0b0f19;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+            border-radius: 18px;
+            width: 800px;
+            max-width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalScale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+        }
+
+        @keyframes modalScale {
+            0% { transform: scale(0.9); }
+            100% { transform: scale(1); }
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, rgba(30, 58, 138, 0.4) 0%, rgba(6, 78, 59, 0.2) 100%);
+            border-bottom: 1px solid var(--border-standard);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title-box {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .modal-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .modal-subtitle {
+            font-size: 0.8rem;
+            color: var(--c-text-muted);
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            color: var(--c-text-muted);
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-close:hover {
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .btn-close svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .modal-body {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .customer-bio-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-standard);
+            padding: 1rem;
+            border-radius: 10px;
+        }
+
+        .bio-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .bio-label {
+            font-size: 0.7rem;
+            color: var(--c-text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .bio-val {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .financial-breakdown-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid var(--border-standard);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .breakdown-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--c-primary);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .balances-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .balance-item {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .balance-label {
+            font-size: 0.65rem;
+            color: var(--c-text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .balance-val {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .balance-val.positive { color: #34d399; }
+        .balance-val.negative { color: #fca7a7; }
+
+        .portfolio-insights-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.25rem;
+        }
+
+        .next-best-action-card {
+            background: rgba(16, 185, 129, 0.05);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .nba-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #34d399;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nba-header svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .nba-desc {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #cbd5e1;
+        }
+
+        .crm-summary-card {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.25);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .crm-card-header {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #c084fc;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .crm-card-header svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.5;
+        }
+
+        .crm-desc {
+            font-size: 0.8rem;
+            line-height: 1.4;
+            color: #cbd5e1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Filter Panel -->
+    <div class="sidebar">
+        <div class="logo-container">
+            <div class="logo-icon">B</div>
+            <div class="logo-text">Customer 360</div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                Overview Dashboard
+            </li>
+        </ul>
+
+        <div class="filters-section">
+            <div class="filters-title">
+                <svg style="width:14px;height:14px" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon></svg>
+                Real-Time Filters
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">City Branch</label>
+                <select id="select-city" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All Cities</option>
+                    <option value="Mumbai">Mumbai</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Bangalore">Bangalore</option>
+                    <option value="Chennai">Chennai</option>
+                    <option value="Hyderabad">Hyderabad</option>
+                    <option value="Kolkata">Kolkata</option>
+                    <option value="Pune">Pune</option>
+                    <option value="Ahmedabad">Ahmedabad</option>
+                    <option value="Unknown">Unknown/Other</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Gender</label>
+                <select id="select-gender" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All Genders</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Non-Binary">Non-Binary</option>
+                    <option value="Unknown">Unknown</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Strategic Segment</label>
+                <select id="select-segment" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All Segments</option>
+                    <option value="Champions">Champions</option>
+                    <option value="Valuable but At Risk">Valuable but At Risk</option>
+                    <option value="Cross-Sell Targets">Cross-Sell Targets</option>
+                    <option value="Standard Active">Standard Active</option>
+                    <option value="Dormant / Low-Value">Dormant / Low-Value</option>
+                    <option value="Escalated CRM">Escalated CRM</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Credit Score Range</label>
+                <select id="select-credit" class="filter-select" onchange="applyFilters()">
+                    <option value="All">All Scores</option>
+                    <option value="Excellent">Excellent (750+)</option>
+                    <option value="Good">Good (650-749)</option>
+                    <option value="Fair">Fair (550-649)</option>
+                    <option value="Poor">Poor (&lt; 550)</option>
+                </select>
+            </div>
+
+            <button class="btn-reset" onclick="resetFilters()">Reset All Filters</button>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-content">
+        <!-- Top Bar Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>Banking Customer 360 Dashboard</h1>
+                <p>Strategic analytical reporting dashboard consolidated from multi-silo banking data feeds.</p>
+            </div>
+
+            <div class="header-actions">
+                <div class="search-bar">
+                    <svg class="search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="search-input" class="search-input" placeholder="Search Customer Name or ID..." onkeyup="applyFilters()">
+                </div>
+            </div>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="kpi-grid">
+            <div class="kpi-card blue">
+                <div class="kpi-info">
+                    <h3>Total Deposit Value</h3>
+                    <div id="kpi-total-deposits" class="kpi-val">$0.00</div>
+                    <div class="kpi-subtext">Consolidated savings + current</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                </div>
+            </div>
+
+            <div class="kpi-card teal">
+                <div class="kpi-info">
+                    <h3>Customer Portfolio Count</h3>
+                    <div id="kpi-cust-count" class="kpi-val">0</div>
+                    <div class="kpi-subtext">Active cleaned profiles</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                </div>
+            </div>
+
+            <div class="kpi-card purple">
+                <div class="kpi-info">
+                    <h3>Average Credit Score</h3>
+                    <div id="kpi-avg-credit" class="kpi-val">0</div>
+                    <div class="kpi-subtext">Risk rating classification</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                </div>
+            </div>
+
+            <div class="kpi-card amber">
+                <div class="kpi-info">
+                    <h3>CRM Complaint Volume</h3>
+                    <div id="kpi-complaints" class="kpi-val">0</div>
+                    <div class="kpi-subtext" id="kpi-resolution-rate">Resolution Rate: 0%</div>
+                </div>
+                <div class="kpi-icon-box">
+                    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Layout Row 1 -->
+        <div class="charts-row">
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <svg viewBox="0 0 24 24"><rect x="18" y="3" width="4" height="18"></rect><rect x="10" y="8" width="4" height="13"></rect><rect x="2" y="13" width="4" height="8"></rect></svg>
+                        Strategic Customer Segments
+                    </div>
+                    <div class="chart-desc">Value-Engagement distribution</div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-segments"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><path d="M12 2v20"></path><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                        Total Deposit Balance Brackets
+                    </div>
+                    <div class="chart-desc">Savings & current bracket counts</div>
+                </div>
+                <div class="chart-body">
+                    <canvas id="chart-balances"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Layout Row 2 -->
+        <div class="charts-row">
+            <div class="chart-card" style="grid-column: span 2;">
+                <div class="charts-row" style="grid-template-columns: 1fr 1.2fr; gap:0px;">
+                    <div style="padding-right: 20px; border-right: 1px solid var(--border-standard)">
+                        <div class="chart-header" style="margin-bottom:15px;">
+                            <div class="chart-title">
+                                <svg viewBox="0 0 24 24"><polygon points="6 2 18 2 18 6 6 6 6 2"></polygon><rect x="3" y="6" width="18" height="16" rx="2"></rect></svg>
+                                Banking Product Adoption Mix
+                            </div>
+                        </div>
+                        <div class="chart-body" style="min-height:220px;">
+                            <canvas id="chart-products"></canvas>
+                        </div>
+                    </div>
+                    <div style="padding-left: 20px;">
+                        <div class="chart-header" style="margin-bottom:15px;">
+                            <div class="chart-title">
+                                <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                                Interactions and CRM Complaint Issue Types
+                            </div>
+                        </div>
+                        <div class="chart-body" style="min-height:220px;">
+                            <canvas id="chart-issues"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actionable Insights Panels -->
+        <div class="insights-grid">
+            <div class="alerts-card">
+                <div class="alerts-header">
+                    <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    High-Value Churn Risk Alerts (Immediate CRM Outreach Required)
+                </div>
+                <div id="alerts-container" class="alerts-list">
+                    <!-- Dynamic Alert Items -->
+                </div>
+            </div>
+
+            <div class="opportunities-card">
+                <div class="opp-header">
+                    <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                    Top Cross-Sell Opportunities (Next-Best-Product Campaigns)
+                </div>
+                <div id="opps-container" class="opp-list">
+                    <!-- Dynamic Opportunity Items -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Explorer Table Section -->
+        <div class="explorer-card">
+            <div class="chart-header">
+                <div class="chart-title">
+                    <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"></line><line x1="8" y1="12" x2="21" y2="12"></line><line x1="8" y1="18" x2="21" y2="18"></line><line x1="3" y1="6" x2="3.01" y2="6"></line><line x1="3" y1="12" x2="3.01" y2="12"></line><line x1="3" y1="18" x2="3.01" y2="18"></line></svg>
+                    Banking Customer Portfolio Explorer
+                </div>
+                <div class="chart-desc">Consolidated Customer 360 Records</div>
+            </div>
+
+            <div class="table-container">
+                <table id="explorer-table">
+                    <thead>
+                        <tr>
+                            <th>Customer ID</th>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>City</th>
+                            <th>Deposits Balance</th>
+                            <th>Credit Score</th>
+                            <th>Transactions (6M)</th>
+                            <th>Complaints</th>
+                            <th>Strategic Segment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="explorer-body">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination">
+                <div id="pagination-info">Showing 1 to 10 of 1500 customers</div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button id="btn-prev" class="btn-page" onclick="prevPage()" disabled>Previous</button>
+                    <button id="btn-next" class="btn-page" onclick="nextPage()">Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Detail Modal -->
+    <div id="customer-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title-box">
+                    <span class="modal-title" id="m-name">Aaron Sharma</span>
+                    <span class="modal-subtitle" id="m-cust-id">CUST1001 • Cleaned 360 Profile</span>
+                </div>
+                <button class="btn-close" onclick="closeModal()">
+                    <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- Customer Details -->
+                <div class="customer-bio-grid">
+                    <div class="bio-field">
+                        <span class="bio-label">Age</span>
+                        <span class="bio-val" id="m-age">45</span>
+                    </div>
+                    <div class="bio-field">
+                        <span class="bio-label">Gender</span>
+                        <span class="bio-val" id="m-gender">Male</span>
+                    </div>
+                    <div class="bio-field">
+                        <span class="bio-label">City Branch</span>
+                        <span class="bio-val" id="m-city">Mumbai</span>
+                    </div>
+                    <div class="bio-field">
+                        <span class="bio-label">Tenure (Years)</span>
+                        <span class="bio-val" id="m-tenure">8 Years</span>
+                    </div>
+                </div>
+
+                <!-- Financial Portfolio Breakdown -->
+                <div class="financial-breakdown-card">
+                    <div class="breakdown-title">Consolidated Financial Portfolio</div>
+                    <div class="balances-grid">
+                        <div class="balance-item">
+                            <span class="balance-label">Savings Account</span>
+                            <span class="balance-val positive" id="m-savings-bal">$0.00</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Current Account</span>
+                            <span class="balance-val positive" id="m-current-bal">$0.00</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Outstanding Loans</span>
+                            <span class="balance-val negative" id="m-loan-bal">$0.00</span>
+                        </div>
+                        <div class="balance-item">
+                            <span class="balance-label">Credit Card Debt</span>
+                            <span class="balance-val negative" id="m-cc-bal">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Customer Engagement statistics -->
+                <div class="customer-bio-grid" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="bio-field">
+                        <span class="bio-label">Credit Score & Risk Rating</span>
+                        <span class="bio-val" id="m-credit">785 (Excellent)</span>
+                    </div>
+                    <div class="bio-field">
+                        <span class="bio-label">Transactions (6 Months)</span>
+                        <span class="bio-val" id="m-txn-velocity">52 Txns / $15,200 total</span>
+                    </div>
+                    <div class="bio-field">
+                        <span class="bio-label">Complaints Logs</span>
+                        <span class="bio-val" id="m-complaints-cnt">0 Complaints</span>
+                    </div>
+                </div>
+
+                <!-- Next Best Action Campaign & Operational Summary -->
+                <div class="portfolio-insights-row">
+                    <div class="next-best-action-card">
+                        <div class="nba-header">
+                            <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
+                            Automated Next-Best-Product (Cross-Sell / Retention Pitch)
+                        </div>
+                        <div class="nba-desc" id="m-nba-pitch">
+                            This customer holds strong deposit holdings but has no active credit cards. Cross-sell the Premium Platinum Cashback Credit Card with a pre-approved credit ceiling.
+                        </div>
+                    </div>
+
+                    <div class="crm-summary-card">
+                        <div class="crm-card-header">
+                            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                            Relationship Manager Strategic Action
+                        </div>
+                        <div class="crm-desc" id="m-crm-action">
+                            Active Champions customer. Target for high-yield investment structures (Mutual Funds / SIP portfolios) during the next branch review. Maintain elite status servicing.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Link exported dataset -->
+    <script src="data.js"></script>
+    <script>
+        // State variables
+        let filteredData = [...bankingData];
+        let currentPage = 1;
+        const rowsPerPage = 10;
+        
+        // Chart references for dynamic updates
+        let chartSegments = null;
+        let chartBalances = null;
+        let chartProducts = null;
+        let chartIssues = null;
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', () => {
+            applyFilters();
+            initCharts();
+        });
+
+        // Format Currency Helper
+        function formatCurr(val) {
+            return new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(val);
+        }
+
+        // Apply Real-Time Sidebar Filters
+        function applyFilters() {
+            const city = document.getElementById('select-city').value;
+            const gender = document.getElementById('select-gender').value;
+            const segment = document.getElementById('select-segment').value;
+            const credit = document.getElementById('select-credit').value;
+            const search = document.getElementById('search-input').value.toLowerCase().trim();
+
+            filteredData = bankingData.filter(c => {
+                // City Filter
+                if (city !== 'All' && c.city !== city) return false;
+                // Gender Filter
+                if (gender !== 'All' && c.gender !== gender) return false;
+                // Segment Filter
+                if (segment !== 'All' && c.strategic_segment !== segment) return false;
+                
+                // Credit Rating Filter
+                if (credit !== 'All') {
+                    const sc = c.credit_score;
+                    if (credit === 'Excellent' && sc < 750) return false;
+                    if (credit === 'Good' && (sc < 650 || sc >= 750)) return false;
+                    if (credit === 'Fair' && (sc < 550 || sc >= 650)) return false;
+                    if (credit === 'Poor' && sc >= 550) return false;
+                }
+                
+                // Search Box Filter (Name or ID)
+                if (search !== '') {
+                    const idMatch = c.customer_id.toLowerCase().includes(search);
+                    const nameMatch = c.name.toLowerCase().includes(search);
+                    if (!idMatch && !nameMatch) return false;
+                }
+
+                return true;
+            });
+
+            currentPage = 1;
+            updateKPIs();
+            renderTable();
+            updateCharts();
+            populateAlertsAndOpps();
+        }
+
+        // Reset Filters
+        function resetFilters() {
+            document.getElementById('select-city').value = 'All';
+            document.getElementById('select-gender').value = 'All';
+            document.getElementById('select-segment').value = 'All';
+            document.getElementById('select-credit').value = 'All';
+            document.getElementById('search-input').value = '';
+            applyFilters();
+        }
+
+        // Update top KPI cards dynamically
+        function updateKPIs() {
+            const totalDep = filteredData.reduce((sum, c) => sum + (c.savings_balance + c.current_balance), 0);
+            const totalComplaints = filteredData.reduce((sum, c) => sum + c.num_complaints, 0);
+            const resolvedComplaints = filteredData.filter(c => c.complaint_resolved === 'Yes').length;
+            
+            const totalScore = filteredData.reduce((sum, c) => sum + c.credit_score, 0);
+            const avgScore = filteredData.length > 0 ? Math.round(totalScore / filteredData.length) : 0;
+
+            document.getElementById('kpi-total-deposits').textContent = formatCurr(totalDep);
+            document.getElementById('kpi-cust-count').textContent = filteredData.length.toLocaleString();
+            document.getElementById('kpi-avg-credit').textContent = avgScore;
+            document.getElementById('kpi-complaints').textContent = totalComplaints.toLocaleString();
+
+            const resRate = totalComplaints > 0 ? Math.round((resolvedComplaints / filteredData.filter(c => c.num_complaints > 0).length) * 100) : 100;
+            document.getElementById('kpi-resolution-rate').textContent = `Resolution Rate: ${resRate}%`;
+        }
+
+        // Populate Alerts and Opportunities Panel
+        function populateAlertsAndOpps() {
+            const alertsContainer = document.getElementById('alerts-container');
+            const oppsContainer = document.getElementById('opps-container');
+
+            alertsContainer.innerHTML = '';
+            oppsContainer.innerHTML = '';
+
+            // 1. Churn Risks: Champions or High Value customers with unresolved complaints or low transaction rate
+            const churnRisks = filteredData.filter(c => 
+                (c.strategic_segment === 'Valuable but At Risk' || c.num_complaints > 0)
+            ).slice(0, 10);
+
+            if (churnRisks.length === 0) {
+                alertsContainer.innerHTML = '<div class="alert-desc" style="padding:1rem; text-align:center;">No high-risk churn indicators detected in filtered records.</div>';
+            } else {
+                churnRisks.forEach(c => {
+                    const dep = c.savings_balance + c.current_balance;
+                    const alertDiv = document.createElement('div');
+                    alertDiv.className = 'alert-item';
+                    alertDiv.onclick = () => openCustomerDetail(c.customer_id);
+                    
+                    alertDiv.innerHTML = `
+                        <div class="alert-top">
+                            <span class="alert-cust-name">${c.name} (${c.customer_id})</span>
+                            <span class="alert-badge">${c.num_complaints > 1 ? 'Critical' : 'High Risk'}</span>
+                        </div>
+                        <div class="alert-desc">
+                            Deposits: <strong>${formatCurr(dep)}</strong> • Complaints: <strong>${c.num_complaints}</strong> • Status: <strong>${c.complaint_resolved === 'No' ? 'Pending Action' : 'Resolved'}</strong>
+                        </div>
+                    `;
+                    alertsContainer.appendChild(alertDiv);
+                });
+            }
+
+            // 2. Cross Sell Opportunities: High digital engagement but low product types count
+            const crossSellTargets = filteredData.filter(c => 
+                c.strategic_segment === 'Cross-Sell Targets' || (c.product_types_count <= 2 && c.num_transactions_last_6months > 30)
+            ).slice(0, 10);
+
+            if (crossSellTargets.length === 0) {
+                oppsContainer.innerHTML = '<div class="opp-desc" style="padding:1rem; text-align:center;">No cross-sell triggers detected in filtered records.</div>';
+            } else {
+                crossSellTargets.forEach(c => {
+                    const prop = c.num_credit_card === 0 ? 'Credit Card' : 'Personal Loan';
+                    const oppDiv = document.createElement('div');
+                    oppDiv.className = 'opp-item';
+                    oppDiv.onclick = () => openCustomerDetail(c.customer_id);
+
+                    oppDiv.innerHTML = `
+                        <div class="opp-top">
+                            <span class="opp-cust-name">${c.name} (${c.customer_id})</span>
+                            <span class="opp-badge">${c.num_transactions_last_6months > 50 ? 'Premium' : 'Active'}</span>
+                        </div>
+                        <div class="opp-desc">
+                            Target Campaign: <strong>${prop}</strong> • Current Products: <strong>${c.product_types_count}</strong> • Txns/6M: <strong>${c.num_transactions_last_6months}</strong>
+                        </div>
+                    `;
+                    oppsContainer.appendChild(oppDiv);
+                });
+            }
+        }
+
+        // Render customer directory table with pagination
+        function renderTable() {
+            const tbody = document.getElementById('explorer-body');
+            tbody.innerHTML = '';
+
+            const startIndex = (currentPage - 1) * rowsPerPage;
+            const endIndex = Math.min(startIndex + rowsPerPage, filteredData.length);
+            const pageData = filteredData.slice(startIndex, endIndex);
+
+            pageData.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.onclick = () => openCustomerDetail(c.customer_id);
+
+                const dep = formatCurr(c.savings_balance + c.current_balance);
+                
+                // Segments styling class
+                let segClass = 'seg-dormant';
+                if (c.strategic_segment === 'Champions') segClass = 'seg-champions';
+                else if (c.strategic_segment === 'Valuable but At Risk') segClass = 'seg-at-risk';
+                else if (c.strategic_segment === 'Cross-Sell Targets') segClass = 'seg-cross-sell';
+                else if (c.strategic_segment === 'Standard Active') segClass = 'seg-standard';
+                else if (c.strategic_segment === 'Escalated CRM') segClass = 'seg-at-risk';
+
+                // Credit dot styling
+                let scoreClass = 'score-avg';
+                if (c.credit_score >= 750) scoreClass = 'score-good';
+                else if (c.credit_score < 550) scoreClass = 'score-bad';
+
+                tr.innerHTML = `
+                    <td><strong>${c.customer_id}</strong></td>
+                    <td>${c.name}</td>
+                    <td>${c.age}</td>
+                    <td>${c.city}</td>
+                    <td style="font-family:'Outfit',sans-serif; font-weight:600;">${dep}</td>
+                    <td>
+                        <div class="score-indicator">
+                            <span class="score-dot ${scoreClass}"></span>
+                            <span>${c.credit_score}</span>
+                        </div>
+                    </td>
+                    <td>${c.num_transactions_last_6months}</td>
+                    <td><span style="color:${c.num_complaints > 0 ? 'var(--c-danger)' : 'var(--c-text-muted)'}">${c.num_complaints}</span></td>
+                    <td><span class="badge-segment ${segClass}">${c.strategic_segment}</span></td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // Update pagination labels
+            const totalRows = filteredData.length;
+            document.getElementById('pagination-info').textContent = totalRows > 0 ? 
+                `Showing ${startIndex + 1} to ${endIndex} of ${totalRows} customers` : 
+                'Showing 0 to 0 of 0 customers';
+
+            document.getElementById('btn-prev').disabled = currentPage === 1;
+            document.getElementById('btn-next').disabled = currentPage * rowsPerPage >= totalRows || totalRows === 0;
+        }
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTable();
+            }
+        }
+
+        function nextPage() {
+            if (currentPage * rowsPerPage < filteredData.length) {
+                currentPage++;
+                renderTable();
+            }
+        }
+
+        // Open detailed Customer 360 modal
+        function openCustomerDetail(cust_id) {
+            const customer = bankingData.find(c => c.customer_id === cust_id);
+            if (!customer) return;
+
+            document.getElementById('m-name').textContent = customer.name;
+            document.getElementById('m-cust-id').textContent = `${customer.customer_id} • Consolidated Customer 360 View`;
+            document.getElementById('m-age').textContent = customer.age;
+            document.getElementById('m-gender').textContent = customer.gender;
+            document.getElementById('m-city').textContent = customer.city;
+            document.getElementById('m-tenure').textContent = `${customer.tenure_years} Years`;
+
+            document.getElementById('m-savings-bal').textContent = formatCurr(customer.savings_balance);
+            document.getElementById('m-current-bal').textContent = formatCurr(customer.current_balance);
+            document.getElementById('m-loan-bal').textContent = formatCurr(customer.loan_balance);
+            document.getElementById('m-cc-bal').textContent = formatCurr(customer.credit_card_balance);
+
+            // Risk Rating Text
+            let creditRating = 'Fair';
+            if (customer.credit_score >= 750) creditRating = 'Excellent';
+            else if (customer.credit_score >= 650) creditRating = 'Good';
+            else if (customer.credit_score < 550) creditRating = 'Poor';
+            document.getElementById('m-credit').textContent = `${customer.credit_score} (${creditRating})`;
+
+            document.getElementById('m-txn-velocity').textContent = `${customer.num_transactions_last_6months} txns / ${formatCurr(customer.total_txn_amount)} total`;
+            document.getElementById('m-complaints-cnt').textContent = `${customer.num_complaints} complaints (${customer.complaint_resolved === 'Yes' ? 'Resolved' : customer.num_complaints > 0 ? 'Pending' : 'None'})`;
+
+            // Next best product logic
+            let nbaPitch = '';
+            let crmAction = '';
+
+            if (customer.strategic_segment === 'Champions') {
+                nbaPitch = "Premium High-Net-Worth Relationship: Cross-sell long-term High-Yield Certificate of Deposits (CD) or launch Wealth Advisory SIP Investment portfolios.";
+                crmAction = "Invite client to elite private banking tier. Assign dedicated wealth executive. Waive processing fees on upcoming transaction requests.";
+            } else if (customer.strategic_segment === 'Valuable but At Risk') {
+                nbaPitch = "CRITICAL RETENTION AUDIT: Trigger instant concierge service ticket to resolve outstanding complaints. Do not try to sell new loans until complaints are resolved.";
+                crmAction = "Priority VIP contact within 24 hours. Waive outstanding credit card annual charges as a goodwill gesture. Ensure 100% complaint resolution.";
+            } else if (customer.strategic_segment === 'Cross-Sell Targets') {
+                if (customer.num_credit_card === 0) {
+                    nbaPitch = "Pre-approved Platinum Cash-Back Credit Card campaign. Leverage active transaction velocity with 2.5% dining and travel cashback.";
+                } else if (customer.num_loan === 0) {
+                    nbaPitch = "Active digital spender with solid cash flow. Cross-sell a pre-approved low-interest Personal Cash Loan ($15,000 ceiling).";
+                } else {
+                    nbaPitch = "Highly active online spender. Pitch mobile app-integrated automated recurring savings goals features.";
+                }
+                crmAction = "Trigger automated SMS/Email with credit pre-approvals. Include active banner promotion in their retail banking app login screen.";
+            } else if (customer.strategic_segment === 'Escalated CRM') {
+                nbaPitch = "Immediate service correction. Resolve transactional issues. Offer digital tutorial to minimize transaction failure rates.";
+                crmAction = "Queue relationship manager callback. Prioritize resolution logs. Propose app-based customer support migration.";
+            } else {
+                nbaPitch = "Low-balance basic digital servicing: Offer a Basic digital-only credit line option or promote active app savings tracker features.";
+                crmAction = "Digital-only marketing. Keep operational support costs minimal via AI chatbot assistance. Send passive app push notifications.";
+            }
+
+            document.getElementById('m-nba-pitch').textContent = nbaPitch;
+            document.getElementById('m-crm-action').textContent = crmAction;
+
+            const modal = document.getElementById('customer-modal');
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('customer-modal');
+            modal.classList.remove('show');
+        }
+
+        // Initialize Chart.js charts
+        function initCharts() {
+            const segCtx = document.getElementById('chart-segments').getContext('2d');
+            const balCtx = document.getElementById('chart-balances').getContext('2d');
+            const prdCtx = document.getElementById('chart-products').getContext('2d');
+            const issCtx = document.getElementById('chart-issues').getContext('2d');
+
+            Chart.defaults.color = '#9ca3af';
+            Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+
+            // 1. Segments Chart
+            chartSegments = new Chart(segCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: BANK_PALETTE,
+                        borderWidth: 1,
+                        borderColor: '#0f1322'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 12 } }
+                    }
+                }
+            });
+
+            // 2. Balances Bracket Chart
+            chartBalances = new Chart(balCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['< $10k', '$10k-$50k', '$50k-$120k', '$120k+'],
+                    datasets: [{
+                        label: 'Customers count',
+                        data: [],
+                        backgroundColor: 'rgba(13, 148, 136, 0.75)',
+                        borderColor: '#0d9488',
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                        x: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 3. Products Adoption Chart
+            chartProducts = new Chart(prdCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Savings', 'Current', 'Loans', 'Credit Card'],
+                    datasets: [{
+                        label: 'Customer Count',
+                        data: [],
+                        backgroundColor: 'rgba(139, 92, 246, 0.7)',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 1,
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { color: 'rgba(255,255,255,0.05)' } },
+                        y: { grid: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+
+            // 4. CRM Issues Polar Chart
+            chartIssues = new Chart(issCtx, {
+                type: 'polarArea',
+                data: {
+                    labels: ['Txn Failures', 'Card Activations', 'Fees & Charges', 'Loan Processing', 'Account Blocks', 'General Query'],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.65)',
+                            'rgba(59, 130, 246, 0.65)',
+                            'rgba(245, 158, 17, 0.65)',
+                            'rgba(16, 185, 129, 0.65)',
+                            'rgba(139, 92, 246, 0.65)',
+                            'rgba(156, 163, 175, 0.65)'
+                        ],
+                        borderColor: '#0f1322',
+                        borderWidth: 1.5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            grid: { color: 'rgba(255,255,255,0.05)' },
+                            angleLines: { color: 'rgba(255,255,255,0.05)' },
+                            ticks: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'right', labels: { boxWidth: 10 } }
+                    }
+                }
+            });
+
+            updateCharts();
+        }
+
+        // Dynamically compute data from filters and update charts
+        function updateCharts() {
+            if (!chartSegments || !chartBalances || !chartProducts || !chartIssues) return;
+
+            // 1. Segments Update
+            const segmentMap = {};
+            filteredData.forEach(c => {
+                segmentMap[c.strategic_segment] = (segmentMap[c.strategic_segment] || 0) + 1;
+            });
+            chartSegments.data.labels = Object.keys(segmentMap);
+            chartSegments.data.datasets[0].data = Object.values(segmentMap);
+            chartSegments.update();
+
+            // 2. Balances Update
+            let b1 = 0, b2 = 0, b3 = 0, b4 = 0;
+            filteredData.forEach(c => {
+                const bal = c.savings_balance + c.current_balance;
+                if (bal < 10000) b1++;
+                else if (bal < 50000) b2++;
+                else if (bal < 120000) b3++;
+                else b4++;
+            });
+            chartBalances.data.datasets[0].data = [b1, b2, b3, b4];
+            chartBalances.update();
+
+            // 3. Products Update
+            let pSavings = 0, pCurrent = 0, pLoan = 0, pCard = 0;
+            filteredData.forEach(c => {
+                if (c.num_savings > 0) pSavings++;
+                if (c.num_current > 0) pCurrent++;
+                if (c.num_loan > 0) pLoan++;
+                if (c.num_credit_card > 0) pCard++;
+            });
+            chartProducts.data.datasets[0].data = [pSavings, pCurrent, pLoan, pCard];
+            chartProducts.update();
+
+            // 4. CRM Issues Update
+            let fTxn = 0, fCard = 0, fFees = 0, fLoan = 0, fBlock = 0, fGen = 0;
+            filteredData.forEach(c => {
+                const type = c.interaction_issue_type;
+                if (type === 'Transaction Failure') fTxn++;
+                else if (type === 'Card Activation') fCard++;
+                else if (type === 'Fees & Charges') fFees++;
+                else if (type === 'Loan Processing') fLoan++;
+                else if (type === 'Account Blocked') fBlock++;
+                else if (type === 'General Inquiry') fGen++;
+            });
+            chartIssues.data.datasets[0].data = [fTxn, fCard, fFees, fLoan, fBlock, fGen];
+            chartIssues.update();
+        }
+    </script>
+</body>
+</html>

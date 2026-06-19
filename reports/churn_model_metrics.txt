@@ -1,0 +1,39 @@
+BANKING CUSTOMER 360 — CHURN PREDICTION MODEL METRICS
+=======================================================
+Model          : Random Forest Classifier
+Train Size     : 449
+Test Size      : 150
+Features Used  : 21
+
+Accuracy       : 0.9400
+Precision      : 0.9571
+Recall         : 0.9178
+F1 Score       : 0.9371
+ROC-AUC        : 0.9128
+CV F1 (5-fold) : 0.9515
+
+Confusion Matrix:
+[[74  3]
+ [ 6 67]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+           0       0.93      0.96      0.94        77
+           1       0.96      0.92      0.94        73
+
+    accuracy                           0.94       150
+   macro avg       0.94      0.94      0.94       150
+weighted avg       0.94      0.94      0.94       150
+
+Top Feature Importances:
+recency_days                     0.604797
+total_balance_clean              0.051512
+total_txn_amount                 0.048143
+avg_txn_amount                   0.038893
+num_transactions_last_6months    0.032937
+credit_score                     0.024747
+product_types_count              0.023421
+tenure_years                     0.022186
+num_accounts                     0.021892
+age                              0.021477

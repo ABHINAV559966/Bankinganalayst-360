@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "public": false,
+  "name": "banking-360-dashboard",
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/static-build"
+    }
+  ]
+}
